@@ -1,0 +1,3 @@
+# Your real key lives here. Never commit it.
+.env
+node_modules/

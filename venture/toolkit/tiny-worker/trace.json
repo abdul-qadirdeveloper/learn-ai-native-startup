@@ -1,0 +1,40 @@
+{
+  "ranAt": "2026-12-09T11:36:31.622Z",
+  "model": "gemini-3.8-flash",
+  "task": "Suggest a category for the bank line 'METRO FLOUR SUPPLY 4,250.00 DR' for Sunrise Bakery and say why.",
+  "pricedAt": {
+    "input": 3,
+    "output": 15,
+    "note": "list price per million tokens; the free tier billed $0"
+  },
+  "stopReason": "answered",
+  "totalCostUsd": 0.002901,
+  "answer": "**Category Code:** 5000  \n**Category Name:** Cost of goods - Flour and grains  \n\n**Why:** This transaction is a purchase from a flour supplier for key baking ingredients, which directly falls under flour and grains.",
+  "calls": [
+    {
+      "turn": 1,
+      "inputTokens": 172,
+      "outputTokens": 16,
+      "costUsd": 0.000756,
+      "ms": 99549,
+      "finishReason": "tool_calls",
+      "toolCalls": [
+        {
+          "name": "lookupCategories",
+          "input": {
+            "business": "Sunrise Bakery"
+          }
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "inputTokens": 470,
+      "outputTokens": 49,
+      "costUsd": 0.002145,
+      "ms": 61609,
+      "finishReason": "stop",
+      "toolCalls": []
+    }
+  ]
+}

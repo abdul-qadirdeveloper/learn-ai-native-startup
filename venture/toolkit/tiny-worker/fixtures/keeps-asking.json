@@ -1,0 +1,262 @@
+[
+  {
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "lookupCategories",
+                "arguments": "{\"business\": \"Sunrise Bakery\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 600,
+      "completion_tokens": 20
+    }
+  },
+  {
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_2",
+              "type": "function",
+              "function": {
+                "name": "lookupCategories",
+                "arguments": "{\"business\": \"Sunrise Bakery\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 750,
+      "completion_tokens": 20
+    }
+  },
+  {
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_3",
+              "type": "function",
+              "function": {
+                "name": "lookupCategories",
+                "arguments": "{\"business\": \"Sunrise Bakery\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 900,
+      "completion_tokens": 20
+    }
+  },
+  {
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_4",
+              "type": "function",
+              "function": {
+                "name": "lookupCategories",
+                "arguments": "{\"business\": \"Sunrise Bakery\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1050,
+      "completion_tokens": 20
+    }
+  },
+  {
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_5",
+              "type": "function",
+              "function": {
+                "name": "lookupCategories",
+                "arguments": "{\"business\": \"Sunrise Bakery\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1200,
+      "completion_tokens": 20
+    }
+  },
+  {
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_6",
+              "type": "function",
+              "function": {
+                "name": "lookupCategories",
+                "arguments": "{\"business\": \"Sunrise Bakery\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1350,
+      "completion_tokens": 20
+    }
+  },
+  {
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_7",
+              "type": "function",
+              "function": {
+                "name": "lookupCategories",
+                "arguments": "{\"business\": \"Sunrise Bakery\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1500,
+      "completion_tokens": 20
+    }
+  },
+  {
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_8",
+              "type": "function",
+              "function": {
+                "name": "lookupCategories",
+                "arguments": "{\"business\": \"Sunrise Bakery\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1650,
+      "completion_tokens": 20
+    }
+  },
+  {
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_9",
+              "type": "function",
+              "function": {
+                "name": "lookupCategories",
+                "arguments": "{\"business\": \"Sunrise Bakery\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1800,
+      "completion_tokens": 20
+    }
+  },
+  {
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_10",
+              "type": "function",
+              "function": {
+                "name": "lookupCategories",
+                "arguments": "{\"business\": \"Sunrise Bakery\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1950,
+      "completion_tokens": 20
+    }
+  }
+]

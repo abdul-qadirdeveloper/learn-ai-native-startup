@@ -1,0 +1,63 @@
+[
+  {
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "extra_content": {
+                "google": {
+                  "thought_signature": "EuYDCuMDAVjVB3sHYPMOD9bI2PGZQdyo5ls3JtwQRByW8eOFDoKOfv2wBhRAZwL27zIyDX/iKACJM5+i8B6/PIsVSO3NxTiPnS8DQ90og/HkPQBlqlfaNFk80BAf09K7l5768Sx46J2BBPStLpfMblof6/fwxLjq8iLD5HzELDELnwsU5uORIaPE8lh3ZNvZJTFO3qnl1WjKsoUfa6zZjg6pPZxJgc6LQAP2HxsF/hU9qI/9ShJgLdolHPjsHZ5v2Y9uzLBCBE9zgA9PXhu5ldVCatiuFAhDqcuY6C7xQxaZSKqCBtoBp9vGbcoqZdYCkAuK83155njv5IdFFLuXwbT/rk9G8Clzc7ivCWFJq2R2dHE5f5jeo8JMKiGkEpn2ebbaCzlJzc0o65Mj3zU7fk4zYPkI03f0Z2gT4gFjWGejtAkXbVj420q1pZDT44RwD1hw9gGhVt3fmmMVK20k3PfjdfITtSYsjirnouvEqgIIjblR3/cjz3lqwmg5/AjhtIEhyTM1rU3LCJl8bPnG4NUtuC1OviFOivpA3IkMev2nZENbIyhRtnksccI3+gSSEFvavyX1HkKUJNjMYNRrg9GCa8VeK9A6lx61AgCR25igNDd3ZWpI56xtMRgmyqN2db+5qv8GGb9P"
+                }
+              },
+              "function": {
+                "arguments": "{\"business\":\"Sunrise Bakery\"}",
+                "name": "lookupCategories"
+              },
+              "id": "call_11556451883213752842",
+              "type": "function"
+            }
+          ]
+        }
+      }
+    ],
+    "created": 1796816130,
+    "id": "nzwZa5b9HdqkvdIP8pf5uAs",
+    "model": "gemini-3.8-flash",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 16,
+      "prompt_tokens": 172,
+      "total_tokens": 273
+    }
+  },
+  {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "content": "**Category Code:** 5000  \n**Category Name:** Cost of goods - Flour and grains  \n\n**Why:** This transaction is a purchase from a flour supplier for key baking ingredients, which directly falls under flour and grains.",
+          "extra_content": {
+            "google": {
+              "thought_signature": "EoYECoMEAVjVB3vkmS5PRlGi2NvcBaig0dD6dwious2P1l8qnPnCwcrgvS1wjY0errVzRTWW3tePFcMptSEfF5TayfGILnndzBAimFQdNYtPtMK/bR23Taky8pz17ukUY2gyYd+Axk5TZgjci7UX8L7i6hfSPXnuLtYoItj/uxo/PYKXqMX7B8ZPOZTi1qMRDSNmlqDSFmjVhisyGpVawjh55pevewqtBeucmTVn6Hn4ayJsQo+xkB2cZK0Bf1zb2gGzmdd4cHpT5PAkjPIL6cMqPKrCypdd7duot60hidoQnjcWsfdR1LZ6126SVYWJHkMr0NTBaOuwNa3AnjDUUlHwXft6aOCF85fybNBzrVO2rFYE0dSy589sUfTKiu4kgFoExTrcb05T2LeLVXQfOLW1xTGCRp35TY5oVb19na6Jv50OmewialUpCdpW3u50KhWoU7dssph6ZpFeX4w/3ETdTZdsP6zt0WBnpGbc6SH5uHBjf40Fdw/RVaw7HiInbM6ZyoOEpr5UWyLlx+rGD6uc8bVfG0M+Hnah8lBotn2eCK+mMToGfKUmw3Dgb/6cJBAG5IB7jKBuURLdb6ShOiISE4cvhnYivoVyBG/D9JoJj9yNfOBvoHZwr7M4KdVHgDM+cH5r31WYPjLAcTdCyxzDEajFgjrzG2/ppMJobKN0kt977Fc5M+I="
+            }
+          },
+          "role": "assistant"
+        }
+      }
+    ],
+    "created": 1796816191,
+    "id": "Aj0Za6jpJKGjvdIPqrj38Ak",
+    "model": "gemini-3.8-flash",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 49,
+      "prompt_tokens": 470,
+      "total_tokens": 616
+    }
+  }
+]

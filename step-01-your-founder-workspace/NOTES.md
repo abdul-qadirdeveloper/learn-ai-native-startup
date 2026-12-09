@@ -16,7 +16,7 @@
 - **Must ask first:** deleting (`rm`, `rmdir`, `git rm`, `git clean`, `Remove-Item`), installing (`npm install`, `npm i`, `npm add`), deploying (`wrangler deploy`).
 - **Never:** `git commit`, `git push` (deny rules).
 - **Limit:** these rules match the usual command text, so a different form (such as `git -C . push`) could slip past. My real check is reading every diff in GitHub Desktop before I commit.
-- Checked with `/permissions` in Claude Code: _yes / not yet_
+- Checked with `/permissions` in Claude Code: yes
 
 ## Founder bio: Dr. Gilsdorf grades (clear / specific / honest about gaps)
 
