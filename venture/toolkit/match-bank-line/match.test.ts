@@ -463,7 +463,7 @@ describe("matchBankLines", () => {
         const result = matchBankLines(bankLines, transactions);
         expect(result).toEqual([]);
     });
-    
+
     it("case 13: prioritizes an exact reference match over a competing date-window match", () => {
         const bankLines = [
             {
@@ -505,4 +505,319 @@ describe("matchBankLines", () => {
             },
         ]);
     });
+
+      it("case 14: returns all unique transactions across multiple valid split pairs in input order", () => {
+    const bankLines = [
+      {
+        bank_line_id: "BL-14",
+        date: "2026-05-18",
+        amount_paisa: 5000000,
+        currency: "PKR",
+        description: "RAAST KHAN HARDWARE",
+        reference: null,
+      },
+    ];
+    const transactions = [
+      {
+        tx_id: "TX-17",
+        date: "2026-05-15",
+        amount_paisa: 3000000,
+        currency: "PKR",
+        party_name: "Khan Hardware",
+        reference: null,
+        status: "unreconciled" as const,
+      },
+      {
+        tx_id: "TX-18",
+        date: "2026-05-16",
+        amount_paisa: 2000000,
+        currency: "PKR",
+        party_name: "Khan Hardware",
+        reference: null,
+        status: "unreconciled" as const,
+      },
+      {
+        tx_id: "TX-19",
+        date: "2026-05-17",
+        amount_paisa: 3000000,
+        currency: "PKR",
+        party_name: "Khan Hardware",
+        reference: null,
+        status: "unreconciled" as const,
+      },
+    ];
+
+    const result = matchBankLines(bankLines, transactions);
+
+    expect(result).toEqual([
+      {
+        bank_line_id: "BL-14",
+        status: "NEEDS_HUMAN",
+        candidate_tx_ids: ["TX-17", "TX-18", "TX-19"],
+        reason: "possible_two_invoice_split",
+      },
+    ]);
+  });
+
+  it("case 15: ignores split payment pairs when transactions have conflicting references", () => {
+    const bankLines = [
+      {
+        bank_line_id: "BL-15",
+        date: "2026-05-18",
+        amount_paisa: 5000000,
+        currency: "PKR",
+        description: "IBFT-999 KHAN HARDWARE",
+        reference: "IBFT-999",
+      },
+    ];
+    const transactions = [
+      {
+        tx_id: "TX-20",
+        date: "2026-05-15",
+        amount_paisa: 3000000,
+        currency: "PKR",
+        party_name: "Khan Hardware",
+        reference: "CHQ-101",
+        status: "unreconciled" as const,
+      },
+      {
+        tx_id: "TX-21",
+        date: "2026-05-17",
+        amount_paisa: 2000000,
+        currency: "PKR",
+        party_name: "Khan Hardware",
+        reference: "CHQ-102",
+        status: "unreconciled" as const,
+      },
+    ];
+
+    const result = matchBankLines(bankLines, transactions);
+
+    expect(result).toEqual([
+      {
+        bank_line_id: "BL-15",
+        status: "NO_MATCH",
+        reason: "no_candidate_found",
+      },
+    ]);
+  });
+
+  it("case 16: does not treat an overpayment received as a bank fee deduction", () => {
+    const bankLines = [
+      {
+        bank_line_id: "BL-16",
+        date: "2026-05-19",
+        amount_paisa: 5015000,
+        currency: "PKR",
+        description: "IBFT EXCESS RECEIPT",
+        reference: null,
+      },
+    ];
+    const transactions = [
+      {
+        tx_id: "TX-22",
+        date: "2026-05-19",
+        amount_paisa: 5000000,
+        currency: "PKR",
+        party_name: "Usman Enterprises",
+        reference: null,
+        status: "unreconciled" as const,
+      },
+    ];
+
+    const result = matchBankLines(bankLines, transactions);
+
+    expect(result).toEqual([
+      {
+        bank_line_id: "BL-16",
+        status: "NO_MATCH",
+        reason: "no_candidate_found",
+      },
+    ]);
+  });
+
+  it("case 17: accepts lowercase 'pkr' currency as PKR", () => {
+    const bankLines = [
+      {
+        bank_line_id: "BL-17",
+        date: "2026-05-12",
+        amount_paisa: 4500000,
+        currency: "pkr",
+        description: "RAAST ALI TRADERS",
+        reference: null,
+      },
+    ];
+    const transactions = [
+      {
+        tx_id: "TX-23",
+        date: "2026-05-10",
+        amount_paisa: 4500000,
+        currency: "PKR",
+        party_name: "Ali Traders",
+        reference: null,
+        status: "unreconciled" as const,
+      },
+    ];
+
+    const result = matchBankLines(bankLines, transactions);
+
+    expect(result).toEqual([
+      {
+        bank_line_id: "BL-17",
+        status: "MATCH",
+        tx_id: "TX-23",
+        reason: "exact_amount_and_date_window",
+      },
+    ]);
+  });
+
+  it("case 18: flags same reference with different amount as ref_match_amount_mismatch", () => {
+    const bankLines = [
+      {
+        bank_line_id: "BL-18",
+        date: "2026-05-15",
+        amount_paisa: 4200000,
+        currency: "PKR",
+        description: "IBFT-700 PARTIAL",
+        reference: "IBFT-700",
+      },
+    ];
+    const transactions = [
+      {
+        tx_id: "TX-24",
+        date: "2026-05-15",
+        amount_paisa: 4500000,
+        currency: "PKR",
+        party_name: "Saeed & Co",
+        reference: "IBFT-700",
+        status: "unreconciled" as const,
+      },
+    ];
+
+    const result = matchBankLines(bankLines, transactions);
+
+    expect(result).toEqual([
+      {
+        bank_line_id: "BL-18",
+        status: "NEEDS_HUMAN",
+        candidate_tx_ids: ["TX-24"],
+        reason: "ref_match_amount_mismatch",
+      },
+    ]);
+  });
+
+  it("case 19: flags exact amount outside the 3-day window as amount_match_outside_window", () => {
+    const bankLines = [
+      {
+        bank_line_id: "BL-19",
+        date: "2026-05-25",
+        amount_paisa: 3500000,
+        currency: "PKR",
+        description: "RAAST DELAYED",
+        reference: null,
+      },
+    ];
+    const transactions = [
+      {
+        tx_id: "TX-25",
+        date: "2026-05-10",
+        amount_paisa: 3500000,
+        currency: "PKR",
+        party_name: "Nadeem Steel",
+        reference: null,
+        status: "unreconciled" as const,
+      },
+    ];
+
+    const result = matchBankLines(bankLines, transactions);
+
+    expect(result).toEqual([
+      {
+        bank_line_id: "BL-19",
+        status: "NEEDS_HUMAN",
+        candidate_tx_ids: ["TX-25"],
+        reason: "amount_match_outside_window",
+      },
+    ]);
+  });
+
+  it("case 20: flags multiple ledger entries matching the same amount and reference as multiple_candidates", () => {
+    const bankLines = [
+      {
+        bank_line_id: "BL-20",
+        date: "2026-05-15",
+        amount_paisa: 2500000,
+        currency: "PKR",
+        description: "CHQ-555",
+        reference: "CHQ-555",
+      },
+    ];
+    const transactions = [
+      {
+        tx_id: "TX-26",
+        date: "2026-05-14",
+        amount_paisa: 2500000,
+        currency: "PKR",
+        party_name: "Kamran Traders",
+        reference: "CHQ-555",
+        status: "unreconciled" as const,
+      },
+      {
+        tx_id: "TX-27",
+        date: "2026-05-15",
+        amount_paisa: 2500000,
+        currency: "PKR",
+        party_name: "Kamran Traders",
+        reference: "chq 555",
+        status: "unreconciled" as const,
+      },
+    ];
+
+    const result = matchBankLines(bankLines, transactions);
+
+    expect(result).toEqual([
+      {
+        bank_line_id: "BL-20",
+        status: "NEEDS_HUMAN",
+        candidate_tx_ids: ["TX-26", "TX-27"],
+        reason: "multiple_candidates",
+      },
+    ]);
+  });
+
+  it("case 21: preserves 'REFUND-12' without stripping 'ref' from the middle of a word", () => {
+    const bankLines = [
+      {
+        bank_line_id: "BL-21",
+        date: "2026-05-20",
+        amount_paisa: -1500000,
+        currency: "PKR",
+        description: "REFUND-12",
+        reference: "REFUND-12",
+      },
+    ];
+    const transactions = [
+      {
+        tx_id: "TX-28",
+        date: "2026-05-12",
+        amount_paisa: -1500000,
+        currency: "PKR",
+        party_name: "Tariq Builders",
+        reference: "refund 12",
+        status: "unreconciled" as const,
+      },
+    ];
+
+    const result = matchBankLines(bankLines, transactions);
+
+    expect(result).toEqual([
+      {
+        bank_line_id: "BL-21",
+        status: "MATCH",
+        tx_id: "TX-28",
+        reason: "exact_amount_and_ref",
+      },
+    ]);
+  });
+
 });
