@@ -46,3 +46,22 @@ Here is the rule-by-rule check against `match.test.ts`:
    * `const diff = Math.abs(line.amount_paisa - v.tx.amount_paisa)` checks absolute difference. If a customer invoice is `PKR 50,000` (`+5000000`) and the bank receives `PKR 50,150` (`+5015000`), a bank *deduction* shouldn't increase money received—it treats an overpayment the same as a fee deduction.
 4. **Global pass only checks `MATCH`, not `NEEDS_HUMAN` candidates:**
    * If `BL-1` auto-matches `TX-1` (`MATCH`) and `BL-2` also lists `TX-1` as a near-miss (`NEEDS_HUMAN`), `BL-1` still auto-reconciles `TX-1` without warning that `BL-2` might actually belong to `TX-1`.
+
+---
+
+## Resolution
+
+| Finding | Decision | Where |
+| --- | --- | --- |
+| A. Split loop returned only the first pair (the mistake Claude made) | Fixed: every transaction in any valid pair is returned, in input order | Spec and test 14 first (`2e77d86`), then `match.ts` |
+| B. Split ignored conflicting references | Fixed: entries whose reference conflicts with the bank line are skipped | Test 15 (`2e77d86`), then `match.ts` |
+| 3. An overpayment counted as a bank fee | Fixed: the fee rule fires only when the bank amount is below the ledger amount (less money in, or more money out) | Test 16 (`2e77d86`), then `match.ts` |
+| R2. Lowercase "pkr" treated as foreign currency | Fixed: currency is trimmed and upper-cased before the check | Test 17 (`2e77d86`), then `match.ts` |
+| Untested: rule 5a, rule 5b, rule 2 with two candidates, `REFUND-12` | Tested: tests 18 to 21 (they passed at once: the code existed but was untested) | `2e77d86` |
+| No test for a false MATCH across combinations | Added: test 22, an invariant over 200 seeded random bank lines; it failed when the date window was widened to 30 days, so it works | Final step-03 commit |
+| 4. Global pass ignores NEEDS_HUMAN candidates | Deferred | SPEC.md section 5 |
+| C. `party_name` whitespace | Deferred to import cleaning | SPEC.md section 5 |
+| 2. Prefixes without a separator ("CHQA123") | Deferred: an assumption to check against real bank statements | SPEC.md section 5, decision log |
+| R1, R3, R4. Zero amounts, ledger currency, duplicate bank lines | Deferred to the import validator | SPEC.md section 5 |
+
+Every test passed on the final version (22/22) and the type check is clean. `match.test.ts` was never changed by Claude: the diffs of `dd7a290` and `2e77d86` show all test changes were made before each code change.

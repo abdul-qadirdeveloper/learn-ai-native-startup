@@ -67,7 +67,7 @@ function matchOne(line: BankLine, open: Transaction[]): MatchResult {
   const id = line.bank_line_id;
 
   // Rule 1: anything not in PKR goes to a human.
-  if (line.currency !== "PKR") {
+  if (line.currency.trim().toUpperCase() !== "PKR") {
     return { bank_line_id: id, status: "NEEDS_HUMAN", candidate_tx_ids: [], reason: "non_pkr_currency" };
   }
 
@@ -121,22 +121,32 @@ function matchOne(line: BankLine, open: Transaction[]): MatchResult {
   if (outside.length > 0) return human(outside.map((v) => v.tx.tx_id), "amount_match_outside_window");
 
   const nearFee = signed.filter((v) => {
-    if (!inWindow(v) || refsConflict(v) || v.sameAmount) return false;
-    const diff = Math.abs(line.amount_paisa - v.tx.amount_paisa);
+    // Only in the fee's direction: the bank amount is lower than the ledger's
+    // (less money in, or more money out). An overpayment is not a fee.
+    if (!inWindow(v) || refsConflict(v) || line.amount_paisa >= v.tx.amount_paisa) return false;
+    const diff = v.tx.amount_paisa - line.amount_paisa;
     const cap = Math.min(FEE_CAP_PAISA, (Math.abs(v.tx.amount_paisa) * FEE_CAP_PERCENT) / 100);
     return diff <= cap;
   });
   if (nearFee.length > 0) return human(nearFee.map((v) => v.tx.tx_id), "possible_bank_fee_deduction");
 
-  const windowed = signed.filter(inWindow);
-  for (let i = 0; i < windowed.length; i++) {
-    for (let j = i + 1; j < windowed.length; j++) {
-      const a = windowed[i]!.tx;
-      const b = windowed[j]!.tx;
+  // Split: collect EVERY pair from the same party that sums to the bank line, never just the
+  // first, and skip entries whose reference conflicts with the bank line's.
+  const splittable = signed.filter((v) => inWindow(v) && !refsConflict(v)).map((v) => v.tx);
+  const inPair = new Set<string>();
+  for (let i = 0; i < splittable.length; i++) {
+    for (let j = i + 1; j < splittable.length; j++) {
+      const a = splittable[i]!;
+      const b = splittable[j]!;
       if (a.party_name.toLowerCase() === b.party_name.toLowerCase() && a.amount_paisa + b.amount_paisa === line.amount_paisa) {
-        return human([a.tx_id, b.tx_id], "possible_two_invoice_split");
+        inPair.add(a.tx_id);
+        inPair.add(b.tx_id);
       }
     }
+  }
+  if (inPair.size > 0) {
+    // In input order, no duplicates.
+    return human(splittable.filter((tx) => inPair.has(tx.tx_id)).map((tx) => tx.tx_id), "possible_two_invoice_split");
   }
 
   // Rule 6: nothing close.

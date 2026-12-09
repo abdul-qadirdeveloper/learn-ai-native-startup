@@ -140,6 +140,10 @@ For every item in `bankLines` (in input order), return one object:
 	* *Input:* BL-21 (-1500000, 2026-05-20, ref "REFUND-12"); TX-28 (-1500000, 2026-05-12, ref "refund 12").
 	* *Expected Result:* MATCH (TX-28, "exact_amount_and_ref").
 
+* **Case 22: Invariant over random inputs (the four promises of every MATCH)**
+	* *Input:* 10 rounds of 20 bank lines and 20 transactions each (200 bank lines), built from a seeded random generator (seed 42, so every run uses the same inputs), with 8 amounts (±1,000, ±2,500, ±4,000, ±7,500 PKR), dates over 28 days in May, references from `null`, `"CHQ-1"`, `"chq 1"`, `"IBFT-2"` and `"CHQ-3"`, and about 1 in 4 transactions already `reconciled`.
+	* *Expected Result:* every `MATCH` keeps four promises: (1) the signed amounts are identical; (2) the transaction was `unreconciled`; (3) the normalized references match, or the dates are at most 3 days apart; (4) no `tx_id` is matched by two bank lines. At least one `MATCH` must occur, so the check is never empty. This test doesn't know the right answer for each line; it only proves nothing dangerous comes back. It reduces the risk of a false `MATCH`; it does not guarantee there is none.
+
 
 ## 5. Deferred / Later Items (Out of Scope for Step 3)
 

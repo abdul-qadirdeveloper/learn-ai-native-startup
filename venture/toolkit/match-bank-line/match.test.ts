@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { matchBankLines } from "./match.ts";
+import { matchBankLines, normalizeReference } from "./match.ts";
+
 
 describe("matchBankLines", () => {
     it("case 1: matches exact amount within the 3-day window", () => {
@@ -54,7 +55,7 @@ describe("matchBankLines", () => {
                 date: "2026-05-05",
                 amount_paisa: -12000000,
                 currency: "PKR",
-                party_name: "Al-Fatah Steel",
+                party_name: "Fictional Steel Co",
                 reference: "chq 8841",
                 status: "unreconciled" as const,
             },
@@ -818,6 +819,81 @@ describe("matchBankLines", () => {
         reason: "exact_amount_and_ref",
       },
     ]);
+  });
+
+    it("case 22 (invariant): every MATCH keeps the four promises across 200 random inputs", () => {
+    let seed = 42;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const pick = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)]!;
+
+    const amounts = [100000, 250000, 400000, 750000, -100000, -250000, -400000, -750000];
+    const refs = [null, null, "CHQ-1", "chq 1", "IBFT-2", "CHQ-3"];
+    const statuses = ["unreconciled", "unreconciled", "unreconciled", "reconciled"] as const;
+    const parties = ["Khan Hardware", "Ali Traders", "Bilal Steel", "Zain Store"];
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    let totalMatches = 0;
+
+    for (let round = 0; round < 10; round++) {
+      const bankLines = Array.from({ length: 20 }, (_, i) => {
+        const day = String(1 + Math.floor(rand() * 28)).padStart(2, "0");
+        return {
+          bank_line_id: `R${round}-BL-${i}`,
+          date: `2026-05-${day}`,
+          amount_paisa: pick(amounts),
+          currency: "PKR",
+          description: `RANDOM LINE ${i}`,
+          reference: pick(refs),
+        };
+      });
+
+      const transactions = Array.from({ length: 20 }, (_, i) => {
+        const day = String(1 + Math.floor(rand() * 28)).padStart(2, "0");
+        return {
+          tx_id: `R${round}-TX-${i}`,
+          date: `2026-05-${day}`,
+          amount_paisa: pick(amounts),
+          currency: "PKR",
+          party_name: pick(parties),
+          reference: pick(refs),
+          status: pick([...statuses]),
+        };
+      });
+
+      const results = matchBankLines(bankLines, transactions);
+      const bankById = new Map(bankLines.map((b) => [b.bank_line_id, b]));
+      const txById = new Map(transactions.map((t) => [t.tx_id, t]));
+      const matchedTxIds = new Set<string>();
+
+      for (const r of results) {
+        if (r.status !== "MATCH") continue;
+        totalMatches++;
+
+        const bl = bankById.get(r.bank_line_id)!;
+        const tx = txById.get(r.tx_id)!;
+
+        // Promise 1: exact identical signed amount
+        expect(bl.amount_paisa).toBe(tx.amount_paisa);
+
+        // Promise 2: transaction was unreconciled
+        expect(tx.status).toBe("unreconciled");
+
+        // Promise 3: normalized references match OR dates are within 3 calendar days
+        const normBlRef = normalizeReference(bl.reference);
+        const normTxRef = normalizeReference(tx.reference);
+        const refsMatch = normBlRef !== null && normBlRef === normTxRef;
+        const daysApart =
+          Math.abs(Date.parse(`${bl.date}T00:00:00Z`) - Date.parse(`${tx.date}T00:00:00Z`)) / DAY_MS;
+        expect(refsMatch || daysApart <= 3).toBe(true);
+
+        // Promise 4: no transaction is MATCHed by two bank lines
+        expect(matchedTxIds.has(r.tx_id)).toBe(false);
+        matchedTxIds.add(r.tx_id);
+      }
+    }
+
+    // Ensure non-trivial matching occurred so the invariant was actually exercised
+    expect(totalMatches).toBeGreaterThan(0);
   });
 
 });
